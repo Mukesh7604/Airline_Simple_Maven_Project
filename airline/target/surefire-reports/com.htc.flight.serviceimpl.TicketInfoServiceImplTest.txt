@@ -1,0 +1,8 @@
+-------------------------------------------------------------------------------
+Test set: com.htc.flight.serviceimpl.TicketInfoServiceImplTest
+-------------------------------------------------------------------------------
+Tests run: 10, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.203 s <<< FAILURE! - in com.htc.flight.serviceimpl.TicketInfoServiceImplTest
+com.htc.flight.serviceimpl.TicketInfoServiceImplTest.should_book_ticket_successfully  Time elapsed: 0.009 s  <<< ERROR!
+java.util.NoSuchElementException
+	at com.htc.flight.serviceimpl.TicketInfoServiceImplTest.should_book_ticket_successfully(TicketInfoServiceImplTest.java:77)
+

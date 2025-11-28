@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FlightServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">airline</a> &gt; <a href="index.source.html" class="el_package">com.htc.flight.serviceimpl</a> &gt; <span class="el_source">FlightServiceImpl.java</span></div><h1>FlightServiceImpl.java</h1><pre class="source lang-java linenums">package com.htc.flight.serviceimpl;
+
+import java.util.List;
+import java.util.logging.Logger;
+
+import com.htc.flight.dao.FlightDao;
+import com.htc.flight.daoimpl.FlightDaoImpl;
+import com.htc.flight.exception.FlightAlreadyPresentException;
+import com.htc.flight.exception.FlightNotFoundException;
+import com.htc.flight.exception.IllegalArgException;
+import com.htc.flight.model.Flight;
+import com.htc.flight.service.FlightService;
+
+public class FlightServiceImpl implements FlightService {
+
+<span class="fc" id="L16">	Logger logger = Logger.getLogger(FlightServiceImpl.class.toString());</span>
+   private  FlightDao flightDao;
+   public FlightServiceImpl()
+<span class="fc" id="L19">   {</span>
+<span class="fc" id="L20">	   flightDao = new FlightDaoImpl();</span>
+<span class="fc" id="L21">   }</span>
+    @Override
+    public boolean createFlight(Flight flight) throws IllegalArgException, FlightAlreadyPresentException, FlightNotFoundException {
+<span class="fc" id="L24">    	logger.info(&quot;createFlight service method has been called&quot;);</span>
+<span class="fc" id="L25">        validateFlight(flight);</span>
+        
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        if (flightDao.getFlightById(flight.getFlightId()) != null) {</span>
+<span class="fc" id="L28">            throw new FlightAlreadyPresentException(&quot;Flight ID already exists!&quot;);</span>
+        }
+<span class="fc" id="L30">        return flightDao.addFlight(flight);</span>
+    }
+
+    @Override
+    public boolean validateFlight(Flight flight) throws IllegalArgException {
+<span class="fc" id="L35">    	logger.info(&quot;validating the flight&quot;);</span>
+<span class="fc bfc" id="L36" title="All 6 branches covered.">        if (flight.getAirlineId().isBlank() || flight.getFromLocation() == null || flight.getToLocation() == null) {</span>
+<span class="fc" id="L37">            throw new IllegalArgException(&quot;Inputs cannot be null!&quot;);</span>
+        }
+<span class="fc bfc" id="L39" title="All 2 branches covered.">        if (flight.getTotalSeats() &lt; 50) {</span>
+<span class="fc" id="L40">            throw new IllegalArgException(&quot;Total seats must be at least 50!&quot;);</span>
+        }
+<span class="fc bfc" id="L42" title="All 2 branches covered.">        if (flight.getDepartureTime().isAfter(flight.getArivalTime())) {</span>
+<span class="fc" id="L43">            throw new IllegalArgException(&quot;Departure time must be before arrival time!&quot;);</span>
+        }
+<span class="fc bfc" id="L45" title="All 2 branches covered.">        if (flight.getFromLocation().equalsIgnoreCase(flight.getToLocation())) {</span>
+<span class="fc" id="L46">            throw new IllegalArgException(&quot;Source and destination cannot be the same!&quot;);</span>
+        }
+<span class="fc" id="L48">        return true;</span>
+    }
+
+    @Override
+    public boolean modifyFlight(Flight flight) throws  FlightNotFoundException {
+<span class="fc" id="L53">    	logger.info(&quot;modifyflight service method has been called &quot;);</span>
+    	
+<span class="fc" id="L55">    boolean flag=false;</span>
+<span class="pc bpc" id="L56" title="1 of 2 branches missed.">       if( findFlightById(flight.getFlightId())!=null)</span>
+       {
+<span class="fc" id="L58">    	   flag=flightDao.updateFlight(flight);</span>
+    	  
+       }
+<span class="fc" id="L61">        return flag;</span>
+    }
+
+    @Override
+    public Flight findFlightById(String flightId) throws FlightNotFoundException {
+<span class="fc" id="L66">    	logger.info(&quot;findFlightById has been called&quot;);</span>
+<span class="fc" id="L67">        Flight flight = flightDao.getFlightById(flightId);</span>
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (flight != null) {</span>
+<span class="fc" id="L69">            return flight;</span>
+        }
+<span class="fc" id="L71">        throw new FlightNotFoundException(&quot;Flight ID not found!&quot;);</span>
+    }
+
+    @Override
+    public List&lt;Flight&gt; findAllFlight() {
+<span class="fc" id="L76">        return flightDao.getAllFlight();</span>
+    }
+	@Override
+	public boolean removeFlight(String flightid) throws FlightNotFoundException {
+<span class="fc" id="L80">		findFlightById(flightid);</span>
+<span class="fc" id="L81">		return flightDao.deleteFlight(flightid);</span>
+	}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PassengersDaoImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">airline</a> &gt; <a href="index.source.html" class="el_package">com.htc.flight.daoimpl</a> &gt; <span class="el_source">PassengersDaoImpl.java</span></div><h1>PassengersDaoImpl.java</h1><pre class="source lang-java linenums">package com.htc.flight.daoimpl;
+
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Time;
+import java.time.LocalTime;
+import java.util.List;
+
+import com.htc.flight.dao.PassengersDao;
+import com.htc.flight.model.Flight;
+import com.htc.flight.model.Passengers;
+import com.htc.flight.util.DButil;
+
+<span class="fc" id="L17">public class PassengersDaoImpl implements PassengersDao{</span>
+
+	@Override
+	public boolean addPassenger(Passengers passengers) {
+<span class="nc" id="L21">		Connection conn = null;</span>
+<span class="nc" id="L22">        PreparedStatement stmt = null;</span>
+<span class="nc" id="L23">        boolean flag=false;</span>
+        
+        try {
+<span class="nc" id="L26">            conn = DButil.getConnection();</span>
+<span class="nc" id="L27">            String query = DButil.REGISTERPASSENGERS;</span>
+<span class="nc" id="L28">            stmt = conn.prepareStatement(query);</span>
+<span class="nc" id="L29">            stmt.setString(1, passengers.getProfileId());</span>
+<span class="nc" id="L30">            stmt.setString(2,passengers.getPassword());</span>
+<span class="nc" id="L31">            stmt.setString(3, passengers.getFirstName());</span>
+<span class="nc" id="L32">            stmt.setString(4, passengers.getLastName());</span>
+<span class="nc" id="L33">            stmt.setString(5,passengers.getAddress());</span>
+<span class="nc" id="L34">            stmt.setLong(6, passengers.getPhNo());</span>
+<span class="nc" id="L35">            stmt.setString(7, passengers.getEmailId());</span>
+          
+            
+<span class="nc" id="L38">            int rowsInserted = stmt.executeUpdate();</span>
+<span class="nc bnc" id="L39" title="All 2 branches missed.">            if (rowsInserted &gt; 0) {</span>
+            	
+<span class="nc" id="L41">                flag=true;</span>
+<span class="nc" id="L42">                return true;</span>
+            }
+<span class="nc" id="L44">        } catch (SQLException e) {</span>
+<span class="nc" id="L45">            e.printStackTrace();</span>
+        } finally {
+            try {
+<span class="nc bnc" id="L48" title="All 2 branches missed.">                if (stmt != null) stmt.close();</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">                if (conn != null) conn.close();</span>
+<span class="nc" id="L50">            } catch (Exception e) {</span>
+<span class="nc" id="L51">                e.printStackTrace();</span>
+<span class="nc" id="L52">            }</span>
+        }
+<span class="nc" id="L54">		return false;</span>
+	}
+		
+
+	@Override
+	public boolean deletePassenger(String id) {
+		// TODO Auto-generated method stub
+<span class="nc" id="L61">		return false;</span>
+	}
+
+	@Override
+	public boolean updatePassenger(Passengers passengers) {
+		// TODO Auto-generated method stub
+<span class="nc" id="L67">		return false;</span>
+	}
+
+	@Override
+	public Passengers getPassengerById(String id) {
+<span class="nc" id="L72">		Connection conn = null;</span>
+<span class="nc" id="L73">        PreparedStatement stmt = null;</span>
+<span class="nc" id="L74">        ResultSet rs = null;</span>
+<span class="nc" id="L75">        Passengers passengers=null;</span>
+        try {
+<span class="nc" id="L77">            conn = DButil.getConnection();</span>
+<span class="nc" id="L78">            String query = DButil.SELECTPASSENGERBYID;</span>
+<span class="nc" id="L79">            stmt = conn.prepareStatement(query);</span>
+<span class="nc" id="L80">            stmt.setString(1, id);</span>
+<span class="nc" id="L81">            rs = stmt.executeQuery();</span>
+        
+
+<span class="nc bnc" id="L84" title="All 2 branches missed.">            while (rs.next()) {</span>
+<span class="nc" id="L85">            	System.out.println(&quot;we have records to iterate&quot;);</span>
+<span class="nc" id="L86">            	String profileId= rs.getString(&quot;profileId&quot;);</span>
+<span class="nc" id="L87">                String password= rs.getString(&quot;password&quot;);</span>
+<span class="nc" id="L88">                String firstName= rs.getString(&quot;firstName&quot;);</span>
+<span class="nc" id="L89">                String lastName=rs.getString(&quot;lastName&quot;);</span>
+<span class="nc" id="L90">                String address= rs.getString(&quot;address&quot;);</span>
+<span class="nc" id="L91">                long phNo = rs.getLong(&quot;phNo&quot;);</span>
+<span class="nc" id="L92">                String emailId = rs.getString(&quot;emailId&quot;);</span>
+                
+<span class="nc" id="L94">				passengers=new Passengers(profileId, password, firstName, lastName, address, phNo, emailId);</span>
+<span class="nc" id="L95">            } </span>
+<span class="nc" id="L96">        } catch (SQLException e) {</span>
+<span class="nc" id="L97">            e.printStackTrace();</span>
+        } finally {
+            try {
+<span class="nc bnc" id="L100" title="All 2 branches missed.">                if (rs != null) rs.close();</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">                if (stmt != null) stmt.close();</span>
+<span class="nc bnc" id="L102" title="All 2 branches missed.">                if (conn != null) conn.close();</span>
+<span class="nc" id="L103">            } catch (SQLException e) {</span>
+<span class="nc" id="L104">                e.printStackTrace();</span>
+<span class="nc" id="L105">            }</span>
+        }
+<span class="nc" id="L107">		return passengers;</span>
+	}
+
+	@Override
+	public List&lt;PassengersDao&gt; getAllPassengers() {
+		// TODO Auto-generated method stub
+<span class="nc" id="L113">		return null;</span>
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

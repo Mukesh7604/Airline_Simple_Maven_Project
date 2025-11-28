@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PassengerServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">airline</a> &gt; <a href="index.source.html" class="el_package">com.htc.flight.serviceimpl</a> &gt; <span class="el_source">PassengerServiceImpl.java</span></div><h1>PassengerServiceImpl.java</h1><pre class="source lang-java linenums">package com.htc.flight.serviceimpl;
+
+import com.htc.flight.dao.PassengersDao;
+import com.htc.flight.daoimpl.PassengersDaoImpl;
+import com.htc.flight.exception.InvalidPassengerDataException;
+import com.htc.flight.exception.PassengerAlreadyFoundException;
+import com.htc.flight.exception.PassengerNotFoundException;
+import com.htc.flight.model.Passengers;
+import com.htc.flight.service.PassengersService;
+
+public class PassengerServiceImpl implements PassengersService {
+	private PassengersDao passengersDao;
+	
+	public PassengerServiceImpl()
+<span class="fc" id="L15">	{</span>
+<span class="fc" id="L16">		passengersDao=new PassengersDaoImpl();</span>
+<span class="fc" id="L17">	}</span>
+	@Override
+	public boolean registerPassenger(Passengers passengers) throws InvalidPassengerDataException, PassengerAlreadyFoundException {
+<span class="fc" id="L20">	    validatePassenger(passengers);</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">	    if (passengersDao.getPassengerById(passengers.getProfileId()) != null) {</span>
+<span class="fc" id="L22">	        throw new PassengerAlreadyFoundException(</span>
+<span class="fc" id="L23">	            &quot;Passenger with Profile ID &quot; + passengers.getProfileId() + &quot; already exists.&quot;</span>
+	        );
+	    }
+<span class="fc bfc" id="L26" title="All 2 branches covered.">	    if(passengersDao.addPassenger(passengers))</span>
+	    {
+<span class="fc" id="L28">	    	return true;</span>
+	    }
+<span class="fc" id="L30">	    return false;</span>
+	}
+	@Override
+	public Passengers findPassengerById(String passengerId) throws PassengerNotFoundException {
+<span class="fc" id="L34">		Passengers passenger = passengersDao.getPassengerById(passengerId);</span>
+
+<span class="fc bfc" id="L36" title="All 2 branches covered.">	    if (passenger!=null) {</span>
+<span class="fc" id="L37">	        return passenger;</span>
+	    }
+<span class="fc" id="L39">        throw new PassengerNotFoundException(&quot;Passenger with ID &quot; + passengerId + &quot; not found.&quot;);</span>
+
+	    
+}
+	@Override
+	public boolean validatePassenger(Passengers passenger) throws InvalidPassengerDataException {
+<span class="fc bfc" id="L45" title="All 4 branches covered.">	    if (passenger.getProfileId() == null || passenger.getProfileId().trim().isEmpty() ||</span>
+<span class="fc bfc" id="L46" title="All 4 branches covered.">	        passenger.getPassword() == null || passenger.getPassword().length() &lt; 6 ||</span>
+<span class="pc bpc" id="L47" title="1 of 4 branches missed.">	        passenger.getFirstName() == null || passenger.getFirstName().trim().isEmpty() ||</span>
+<span class="fc bfc" id="L48" title="All 4 branches covered.">	        passenger.getLastName() == null || passenger.getLastName().trim().isEmpty() ||</span>
+<span class="fc bfc" id="L49" title="All 4 branches covered.">	        passenger.getAddress() == null || passenger.getAddress().trim().isEmpty() ||</span>
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">	        String.valueOf(passenger.getPhNo()).length() != 10 ||</span>
+<span class="pc bpc" id="L51" title="2 of 4 branches missed.">	        passenger.getEmailId() == null || !passenger.getEmailId().matches(&quot;^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$&quot;) ) {</span>
+<span class="fc" id="L52">	        throw new InvalidPassengerDataException(&quot;Invalid passenger data! Please check all required fields.&quot;);</span>
+	    }
+<span class="fc" id="L54">	    return true;</span>
+	}
+
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

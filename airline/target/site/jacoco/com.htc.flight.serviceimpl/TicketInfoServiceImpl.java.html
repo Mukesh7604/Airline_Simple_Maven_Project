@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TicketInfoServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">airline</a> &gt; <a href="index.source.html" class="el_package">com.htc.flight.serviceimpl</a> &gt; <span class="el_source">TicketInfoServiceImpl.java</span></div><h1>TicketInfoServiceImpl.java</h1><pre class="source lang-java linenums">package com.htc.flight.serviceimpl;
+
+import java.util.List;
+
+import com.htc.flight.dao.FlightDao;
+import com.htc.flight.dao.FlightDetailsDao;
+import com.htc.flight.dao.TicketInfoDao;
+import com.htc.flight.daoimpl.FlightDaoImpl;
+import com.htc.flight.daoimpl.FlightDetailsDaoimpl;
+import com.htc.flight.daoimpl.TicketInfoDaoImpl;
+import com.htc.flight.exception.FlightDetailsNotFoundException;
+import com.htc.flight.exception.PassengerNotFoundException;
+import com.htc.flight.exception.TicketAlreadyCancelledException;
+import com.htc.flight.exception.TicketNotFoundExcepiton;
+import com.htc.flight.model.FlightDetails;
+import com.htc.flight.model.TicketInfo;
+import com.htc.flight.service.FlightDetailsService;
+import com.htc.flight.service.PassengersService;
+import com.htc.flight.service.TicketInfoService;
+import com.htc.flight.util.PdfExample;
+import com.htc.flight.util.Status;
+
+public class TicketInfoServiceImpl implements TicketInfoService{
+	
+	private TicketInfoDao ticketInfoDao;
+	private FlightDetailsService flightDetailsService;
+	
+	private PassengersService passengersService;
+	
+	public TicketInfoServiceImpl()
+<span class="fc" id="L31">	{</span>
+<span class="fc" id="L32">		ticketInfoDao=new TicketInfoDaoImpl();</span>
+<span class="fc" id="L33">		flightDetailsService=new FlightDetailServiceImpl();</span>
+<span class="fc" id="L34">		passengersService=new PassengerServiceImpl();</span>
+<span class="fc" id="L35">	}</span>
+	@Override
+	public boolean bookTicket(TicketInfo ticketInfo) throws FlightDetailsNotFoundException {
+<span class="fc bfc" id="L38" title="All 2 branches covered.">		 if (ticketInfoDao.addTicketInfo(ticketInfo)) {</span>
+			 
+<span class="nc" id="L40">			 TicketInfo savedTicket = findAllTicketInfo().getLast();</span>
+<span class="nc" id="L41">		        FlightDetails flightDetails = ticketInfo.getFlightDetails();</span>
+<span class="nc" id="L42">		        flightDetails.setAvailableSeats(flightDetails.getAvailableSeats() - 1);</span>
+<span class="nc" id="L43">		        boolean updated=flightDetailsService.modifyFlightDetails(flightDetails);</span>
+<span class="nc bnc" id="L44" title="All 2 branches missed.">		        if(updated)</span>
+		        {
+<span class="nc" id="L46">		        PdfExample.generateTicketPdf(savedTicket);</span>
+		        }
+<span class="nc" id="L48">		        return updated;</span>
+		    }
+<span class="fc" id="L50">		    return false;</span>
+		}
+	@Override
+	public boolean cancelTicket(int id,String pid) throws TicketNotFoundExcepiton, PassengerNotFoundException, FlightDetailsNotFoundException, TicketAlreadyCancelledException {		
+<span class="fc bfc" id="L54" title="All 2 branches covered.">	if(	passengersService.findPassengerById(pid)!=null)</span>
+	{
+<span class="fc" id="L56">		TicketInfo ticketInfo=findTicketById(id);</span>
+<span class="fc bfc" id="L57" title="All 2 branches covered.">		if(ticketInfo.getStatus()!=Status.CANCELLED) {</span>
+<span class="fc" id="L58">		ticketInfo.setStatus(Status.CANCELLED);</span>
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">		   if( ticketInfoDao.updateTicket(ticketInfo))</span>
+		   {
+<span class="fc" id="L61">			 FlightDetails flightDetails=  ticketInfo.getFlightDetails();</span>
+<span class="fc" id="L62">			 int seatsCount= flightDetails.getAvailableSeats()+1;</span>
+<span class="fc" id="L63">			 flightDetails.setAvailableSeats(seatsCount);			 </span>
+<span class="fc" id="L64">			 return flightDetailsService.modifyFlightDetails(flightDetails);</span>
+		   }
+		}
+<span class="fc" id="L67">		throw new TicketAlreadyCancelledException(&quot;Ticket Already Cancelled&quot;);</span>
+	}			
+<span class="fc" id="L69">	return false;</span>
+	}
+	
+	@Override
+	public TicketInfo findTicketById(int id) throws TicketNotFoundExcepiton {
+<span class="fc" id="L74">		TicketInfo ticket = ticketInfoDao.getTicket(id);</span>
+	    
+<span class="fc bfc" id="L76" title="All 2 branches covered.">	    if (ticket != null) {</span>
+<span class="fc" id="L77">	        return ticket;</span>
+	    } 
+<span class="fc" id="L79">	    throw new TicketNotFoundExcepiton(&quot;Ticket with ID &quot; + id + &quot; not found.&quot;);</span>
+	}
+
+	@Override
+	public List&lt;TicketInfo&gt; findAllTicketInfo() {
+<span class="fc" id="L84">		return ticketInfoDao.getAllTicketInfo();</span>
+	}
+	@Override
+	public List&lt;TicketInfo&gt; findAllTicketByPassId(String id) {
+<span class="fc" id="L88">		return ticketInfoDao.getAllTicketInfo(id);</span>
+	}
+	@Override
+	public boolean updateTicketInfo(TicketInfo ticketInfo) {
+		
+<span class="fc" id="L93">		return ticketInfoDao.updateTicket(ticketInfo);</span>
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

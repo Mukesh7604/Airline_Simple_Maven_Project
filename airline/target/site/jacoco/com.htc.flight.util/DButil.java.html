@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DButil.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">airline</a> &gt; <a href="index.source.html" class="el_package">com.htc.flight.util</a> &gt; <span class="el_source">DButil.java</span></div><h1>DButil.java</h1><pre class="source lang-java linenums">package com.htc.flight.util;
+
+import java.io.FileReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.util.Properties;
+
+<span class="nc" id="L10">public class DButil {</span>
+	// FLight
+	public static final String CREATEFLIGHT = &quot;INSERT INTO flight (flightId,airlineId,airlineName,fromLocation,toLocation,departureTime,arrivalTime,duration,totalSeats) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)&quot;;
+	public static final String UPDATEFLIGHT = &quot;UPDATE flight SET airline_id = ?, airline_name = ?, from_location = ?, departure_time=?, arrival_time=?,duration=?,total_seats=?  WHERE flight_id = ?&quot;;
+	public static final String DELETEFLIGHT = &quot;DELETE FROM flight WHERE flight_id = ?&quot;;
+	public static final String SELECTBYFLIGHTID = &quot;SELECT flightId,airlineId,airlineName,fromLocation,toLocation,departureTime,arrivalTime,duration,totalSeats FROM flight WHERE flightId = ?&quot;;
+	public static final String SELECTFLIGHT = &quot;SELECT flightId,airlineId,airlineName,fromLocation,toLocation,departureTime,arrivalTime,duration,totalSeats FROM flight &quot;;
+	// flight details
+	public static final String ADDFLIGHTDETAIL = &quot;INSERT INTO flightdetails(flightId,flightDepartureDate,price,availableSeats) VALUES(?, ?, ?, ?)&quot;;
+	public static final String SELECTFLIGHTDETAILBYIDDATE = &quot;SELECT flightId,flightDepartureDate,price,availableSeats FROM flightdetails WHERE flightId=? AND flightDepartureDate=? &quot;;
+	public static final String UPDATEFLIGHTDETAILS = &quot;UPDATE flightdetails SET availableSeats =? WHERE flightId = ? AND flightDepartureDate = ?&quot;; // system
+	public static final String DELETEFLIGHTDETAILS=&quot;DELETE FROM flightdetails WHERE flightId= ? AND flightDepartureDate=?&quot;;
+	// passengers
+	public static final String REGISTERPASSENGERS = &quot;INSERT INTO passengers(profileId, password, firstName, lastName, address, phNo, emailId) VALUES(?, ?, ?, ?, ?, ?, ?)&quot;;
+	public static final String SELECTPASSENGERBYID = &quot;SELECT profileId, password, firstName, lastName, address, phNo, emailId FROM passengers WHERE profileId=?&quot;;
+	// book ticket
+	public static final String BOOKTICKET = &quot;INSERT INTO ticketinfo (profileId, flightId, flightDepartureDate, status) VALUES (?, ?, ?, ?)&quot;;
+	public static final String FINDTICKETBYPASSENGERSID = &quot;SELECT ticketId, profileId, flightId, flightDepartureDate, status FROM ticketinfo WHERE profileId=?&quot;;
+	public static final String FINDTICKETBYTICKETID = &quot;SELECT ticketId, profileId, flightId, flightDepartureDate, status FROM ticketinfo WHERE ticketId=?&quot;;
+	public static final String UPDATETICKETSBYID = &quot; UPDATE ticketinfo SET status=? WHERE ticketId=?&quot;;
+	public static final String GETALLTICKET=&quot;SELECT ticketId, profileId, flightId, flightDepartureDate, status FROM ticketinfo&quot;;
+<span class="nc" id="L31">	public static Properties prop = new Properties();</span>
+
+	public static Connection getConnection() {
+		try {
+<span class="nc" id="L35">			Class.forName(getProp().getProperty(&quot;drivername&quot;));</span>
+<span class="nc" id="L36">			return DriverManager.getConnection(getProp().getProperty(&quot;url&quot;), getProp().getProperty(&quot;username&quot;),</span>
+<span class="nc" id="L37">					getProp().getProperty(&quot;password&quot;));</span>
+<span class="nc" id="L38">		} catch (Exception e) {</span>
+<span class="nc" id="L39">			e.printStackTrace();</span>
+<span class="nc" id="L40">			return null;</span>
+		}
+	}
+
+	public static Properties getProp() {
+<span class="nc" id="L45">		try (InputStream input = DButil.class.getClassLoader().getResourceAsStream(&quot;db.properties&quot;)) {</span>
+<span class="nc" id="L46">			prop.load(input);</span>
+
+<span class="nc" id="L48">		} catch (IOException ex) {</span>
+<span class="nc" id="L49">			ex.printStackTrace();</span>
+<span class="nc" id="L50">		}</span>
+<span class="nc" id="L51">		return prop;</span>
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

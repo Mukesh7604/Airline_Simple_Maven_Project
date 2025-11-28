@@ -1,0 +1,8 @@
+# Created at 2025-05-06T15:44:24.951
+Boot Manifest-JAR contains absolute paths in classpath 'E:\zmodified\airline (1)\airline\target\test-classes'
+Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
+
+# Created at 2025-05-06T15:44:34.763
+Boot Manifest-JAR contains absolute paths in classpath 'E:\zmodified\airline (1)\airline\target\test-classes'
+Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
+

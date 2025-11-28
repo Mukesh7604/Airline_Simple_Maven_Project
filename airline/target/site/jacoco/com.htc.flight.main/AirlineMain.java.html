@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AirlineMain.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">airline</a> &gt; <a href="index.source.html" class="el_package">com.htc.flight.main</a> &gt; <span class="el_source">AirlineMain.java</span></div><h1>AirlineMain.java</h1><pre class="source lang-java linenums">package com.htc.flight.main;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Scanner;
+
+import com.htc.flight.dao.FlightDao;
+import com.htc.flight.dao.FlightDetailsDao;
+import com.htc.flight.dao.PassengersDao;
+import com.htc.flight.dao.TicketInfoDao;
+import com.htc.flight.daoimpl.FlightDaoImpl;
+import com.htc.flight.daoimpl.FlightDetailsDaoimpl;
+import com.htc.flight.daoimpl.PassengersDaoImpl;
+import com.htc.flight.daoimpl.TicketInfoDaoImpl;
+import com.htc.flight.exception.FlightAlreadyPresentException;
+import com.htc.flight.exception.FlightDetailsNotFoundException;
+import com.htc.flight.exception.FlightNotFoundException;
+import com.htc.flight.exception.IllegalArgException;
+import com.htc.flight.exception.InvalidPassengerDataException;
+import com.htc.flight.exception.PassengerAlreadyFoundException;
+import com.htc.flight.exception.PassengerNotFoundException;
+import com.htc.flight.exception.TicketAlreadyCancelledException;
+import com.htc.flight.exception.TicketNotFoundExcepiton;
+import com.htc.flight.model.Flight;
+import com.htc.flight.model.FlightDetails;
+import com.htc.flight.model.Passengers;
+import com.htc.flight.model.TicketInfo;
+import com.htc.flight.service.FlightDetailsService;
+import com.htc.flight.service.FlightService;
+import com.htc.flight.service.PassengersService;
+import com.htc.flight.service.TicketInfoService;
+import com.htc.flight.serviceimpl.FlightDetailServiceImpl;
+import com.htc.flight.serviceimpl.FlightServiceImpl;
+import com.htc.flight.serviceimpl.PassengerServiceImpl;
+import com.htc.flight.serviceimpl.TicketInfoServiceImpl;
+import com.htc.flight.util.PdfExample;
+import com.htc.flight.util.Status;
+//uk
+<span class="nc" id="L41">public class AirlineMain {</span>
+	public static void main(String[] args) {
+
+<span class="nc" id="L44">		FlightService flightService = new FlightServiceImpl();</span>
+<span class="nc" id="L45">		FlightDetailsService flightDetailsService = new FlightDetailServiceImpl();</span>
+<span class="nc" id="L46">		TicketInfoService ticketInfoService = new TicketInfoServiceImpl();</span>
+<span class="nc" id="L47">		PassengersService passengersService = new PassengerServiceImpl();</span>
+
+<span class="nc" id="L49">		System.out.println(&quot;Enter your choice :&quot;);</span>
+<span class="nc" id="L50">		Scanner scanner = new Scanner(System.in);</span>
+		String choice;
+		do {
+<span class="nc" id="L53">			System.out.println(&quot;Enter &quot; + &quot;1-create flight \n&quot; </span>
+					+ &quot;2-List of Filight \n&quot; 
+					+ &quot;3-find flight by id \n&quot;
+					+ &quot;4-addflight details \n&quot; 
+					+ &quot;5-add passenger \n&quot; 
+					+ &quot;6-find passenger by id \n&quot;
+					+ &quot;7-get flightdetails \n&quot; 
+					+ &quot;8-book ticket \n&quot;
+					+ &quot;9-find ticket by passenger id&quot;);
+<span class="nc" id="L62">			System.out.println(&quot;Enter Your Choice&quot;);</span>
+<span class="nc" id="L63">			choice = scanner.nextLine();</span>
+<span class="nc bnc" id="L64" title="All 15 branches missed.">			switch (choice) {</span>
+			case &quot;1&quot;:
+				try {
+<span class="nc" id="L67">					System.out.println(&quot;Enter flightId&quot;);</span>
+<span class="nc" id="L68">					String flightId = scanner.nextLine();</span>
+<span class="nc" id="L69">					System.out.println(&quot;Enter AirlineId&quot;);</span>
+<span class="nc" id="L70">					String Airline = scanner.nextLine();</span>
+<span class="nc" id="L71">					System.out.println(&quot;Enter AirlineName&quot;);</span>
+<span class="nc" id="L72">					String AirlineName = scanner.nextLine();</span>
+<span class="nc" id="L73">					System.out.println(&quot;Enter fromLocation&quot;);</span>
+<span class="nc" id="L74">					String fromLocation = scanner.nextLine();</span>
+<span class="nc" id="L75">					System.out.println(&quot;Enter toLocation&quot;);</span>
+<span class="nc" id="L76">					String toLocation = scanner.nextLine();</span>
+<span class="nc" id="L77">					System.out.println(&quot;Enter departureTime&quot;);</span>
+<span class="nc" id="L78">					LocalTime departureTime = LocalTime.parse(scanner.nextLine());</span>
+<span class="nc" id="L79">					System.out.println(&quot;Enter arraivalTime&quot;);</span>
+<span class="nc" id="L80">					LocalTime arraivalTime = LocalTime.parse(scanner.nextLine());</span>
+<span class="nc" id="L81">					double duration = departureTime.until(arraivalTime, ChronoUnit.MINUTES) / 60;</span>
+<span class="nc" id="L82">					System.out.println(duration);</span>
+<span class="nc" id="L83">					System.out.println(&quot;Enter totalSeats&quot;);</span>
+<span class="nc" id="L84">					int totalSeats = Integer.parseInt(scanner.nextLine());</span>
+<span class="nc bnc" id="L85" title="All 2 branches missed.">					if (flightService.createFlight(new Flight(flightId, Airline, AirlineName, fromLocation, toLocation,</span>
+							departureTime, arraivalTime, duration, totalSeats))) {
+<span class="nc" id="L87">						System.out.println(&quot;Flight Added Succesfully&quot;);</span>
+					}
+<span class="nc" id="L89">				} catch (IllegalArgException | FlightAlreadyPresentException | FlightNotFoundException e) {</span>
+<span class="nc" id="L90">					e.printStackTrace();</span>
+<span class="nc" id="L91">					System.out.println(e.getMessage());</span>
+<span class="nc" id="L92">				}</span>
+<span class="nc" id="L93">				break;</span>
+			case &quot;2&quot;:
+<span class="nc" id="L95">				System.out.println(&quot;List of Flight&quot;);</span>
+<span class="nc" id="L96">				List&lt;Flight&gt; flightList = flightService.findAllFlight();</span>
+<span class="nc" id="L97">				flightList.stream().forEach(System.out::println);</span>
+<span class="nc" id="L98">				break;</span>
+			case &quot;3&quot;:
+<span class="nc" id="L100">				System.out.println(&quot;Enter flight id&quot;);</span>
+<span class="nc" id="L101">				String id = scanner.nextLine();</span>
+				Flight f;
+				try {
+<span class="nc" id="L104">					f = flightService.findFlightById(id);</span>
+<span class="nc" id="L105">					System.out.println(f);</span>
+<span class="nc" id="L106">				} catch (FlightNotFoundException e) {</span>
+					// TODO Auto-generated catch block
+<span class="nc" id="L108">					e.printStackTrace();</span>
+<span class="nc" id="L109">				}</span>
+				
+<span class="nc" id="L111">				break;</span>
+			case &quot;4&quot;:
+<span class="nc" id="L113">				System.out.println(&quot;Adding Flight Details&quot;);</span>
+<span class="nc" id="L114">				System.out.println(&quot;Enter Flight Id&quot;);</span>
+<span class="nc" id="L115">				String flightid1 = scanner.nextLine();</span>
+				Flight fli;
+				try {
+<span class="nc" id="L118">					fli = flightService.findFlightById(flightid1);</span>
+<span class="nc" id="L119">					System.out.println(&quot;Enter Departure Date &quot;);</span>
+<span class="nc" id="L120">					LocalDate departureDate = LocalDate.parse(scanner.nextLine());</span>
+<span class="nc" id="L121">					System.out.println(&quot;Enter Price&quot;);</span>
+<span class="nc" id="L122">					double price = Double.parseDouble(scanner.nextLine());</span>
+<span class="nc" id="L123">					System.out.println(&quot;Enter the Available Seats&quot;);</span>
+<span class="nc" id="L124">					int seats = Integer.parseInt(scanner.nextLine());</span>
+<span class="nc bnc" id="L125" title="All 2 branches missed.">					if (flightDetailsService.addFlight(new FlightDetails(fli, departureDate, price, seats))) {</span>
+<span class="nc" id="L126">						System.out.println(&quot;flight details added succesfully&quot;);</span>
+					}
+<span class="nc" id="L128">				} catch (  FlightNotFoundException e) {</span>
+					
+<span class="nc" id="L130">					e.printStackTrace();</span>
+<span class="nc" id="L131">				}</span>
+				
+<span class="nc" id="L133">				break;</span>
+			case &quot;5&quot;:
+<span class="nc" id="L135">				System.out.println(&quot;Adding Passenger&quot;);</span>
+<span class="nc" id="L136">				System.out.println(&quot;Enter profileId&quot;);</span>
+<span class="nc" id="L137">				String profileId = scanner.nextLine();</span>
+<span class="nc" id="L138">				System.out.println(&quot;Enter password&quot;);</span>
+<span class="nc" id="L139">				String password = scanner.nextLine();</span>
+<span class="nc" id="L140">				System.out.println(&quot;Enter firstName&quot;);</span>
+<span class="nc" id="L141">				String firstName = scanner.nextLine();</span>
+<span class="nc" id="L142">				System.out.println(&quot;Enter lastName&quot;);</span>
+<span class="nc" id="L143">				String lastName = scanner.nextLine();</span>
+<span class="nc" id="L144">				System.out.println(&quot;Enter address&quot;);</span>
+<span class="nc" id="L145">				String address = scanner.nextLine();</span>
+<span class="nc" id="L146">				System.out.println(&quot;Enter telNo&quot;);</span>
+<span class="nc" id="L147">				long telNo = Long.valueOf(scanner.nextLine());</span>
+<span class="nc" id="L148">				System.out.println(&quot;Enter emailId&quot;);</span>
+<span class="nc" id="L149">				String emailId = scanner.nextLine();</span>
+				try {
+<span class="nc bnc" id="L151" title="All 2 branches missed.">					if (passengersService.registerPassenger(</span>
+							new Passengers(profileId, password, firstName, lastName, address, telNo, emailId))) {
+<span class="nc" id="L153">						System.out.println(&quot;Passenger Registered succesfully&quot;);</span>
+					}
+<span class="nc" id="L155">				} catch (InvalidPassengerDataException | PassengerAlreadyFoundException e) {</span>
+					// TODO Auto-generated catch block
+<span class="nc" id="L157">					e.printStackTrace();</span>
+<span class="nc" id="L158">				}</span>
+<span class="nc" id="L159">				break;</span>
+			case &quot;6&quot;:
+<span class="nc" id="L161">				System.out.println(&quot;Enter Passenger Id&quot;);</span>
+<span class="nc" id="L162">				String passengerId = scanner.nextLine();</span>
+				try {
+<span class="nc" id="L164">					System.out.println(passengersService.findPassengerById(passengerId));</span>
+<span class="nc" id="L165">				} catch (PassengerNotFoundException e) {</span>
+					// TODO Auto-generated catch block
+<span class="nc" id="L167">					e.printStackTrace();</span>
+<span class="nc" id="L168">				}</span>
+<span class="nc" id="L169">				break;</span>
+			case &quot;7&quot;:
+<span class="nc" id="L171">				String flightid = scanner.nextLine();</span>
+				try {
+<span class="nc" id="L173">				Flight flight = flightService.findFlightById(flightid);</span>
+<span class="nc" id="L174">				System.out.println(&quot;Ente the Date &quot;);</span>
+<span class="nc" id="L175">				LocalDate date = LocalDate.parse(scanner.nextLine());</span>
+				
+<span class="nc" id="L177">					System.out.println(flightDetailsService.findFlightDetailsId(flight, date));</span>
+<span class="nc" id="L178">				} catch (FlightDetailsNotFoundException | FlightNotFoundException e) {</span>
+					// TODO Auto-generated catch block
+<span class="nc" id="L180">					e.printStackTrace();</span>
+<span class="nc" id="L181">				}</span>
+<span class="nc" id="L182">				break;</span>
+			case &quot;8&quot;:
+<span class="nc" id="L184">				System.out.println(&quot;Book Ticket&quot;);</span>
+<span class="nc" id="L185">				System.out.println(&quot;Enter passenger Id&quot;);</span>
+<span class="nc" id="L186">				String passengerid = scanner.nextLine();</span>
+				try {
+					Passengers passengers;
+<span class="nc" id="L189">					passengers = passengersService.findPassengerById(passengerid);</span>
+<span class="nc" id="L190">					System.out.println(&quot;Enter Flight id &quot;);</span>
+<span class="nc" id="L191">					String flightids = scanner.nextLine();</span>
+<span class="nc" id="L192">					Flight flight2 = flightService.findFlightById(flightids);</span>
+<span class="nc" id="L193">					System.out.println(&quot;Enter Date&quot;);</span>
+<span class="nc" id="L194">					String dates = scanner.nextLine();</span>
+<span class="nc" id="L195">					LocalDate date2 = LocalDate.parse(dates);</span>
+					FlightDetails flightDetails;
+<span class="nc" id="L197">					flightDetails = flightDetailsService.findFlightDetailsId(flight2, date2);</span>
+<span class="nc bnc" id="L198" title="All 2 branches missed.">					if (ticketInfoService.bookTicket(new TicketInfo(passengers, flight2, flightDetails, Status.CONFIRMED))) {</span>
+<span class="nc" id="L199">						System.out.println(&quot;Booked&quot;);</span>
+					} else {
+<span class="nc" id="L201">						System.out.println(&quot;Not Booked&quot;);</span>
+					}
+<span class="nc" id="L203">				} catch (FlightDetailsNotFoundException | PassengerNotFoundException | FlightNotFoundException e) {</span>
+<span class="nc" id="L204">					e.printStackTrace();</span>
+<span class="nc" id="L205">				}</span>
+<span class="nc" id="L206">				break;</span>
+			case &quot;9&quot;:
+<span class="nc" id="L208">				System.out.println(&quot;Find passengers ticket&quot;);</span>
+<span class="nc" id="L209">				String passengersid = scanner.nextLine();</span>
+<span class="nc" id="L210">				List&lt;TicketInfo&gt; ticketInfos = ticketInfoService.findAllTicketByPassId(passengersid);</span>
+<span class="nc" id="L211">				ticketInfos.stream().forEach(System.out::println);</span>
+<span class="nc" id="L212">				break;</span>
+			case &quot;10&quot;:
+<span class="nc" id="L214">				System.out.println(&quot;cancel Ticket&quot;);</span>
+<span class="nc" id="L215">				System.out.println(&quot;enter ticket id&quot;);</span>
+<span class="nc" id="L216">				String ticket = scanner.nextLine();</span>
+<span class="nc" id="L217">				int ticketid = Integer.parseInt(ticket);</span>
+<span class="nc" id="L218">				System.out.println(&quot;Enter Passenger id&quot;);</span>
+<span class="nc" id="L219">				String passid = scanner.nextLine();</span>
+				try {
+<span class="nc bnc" id="L221" title="All 2 branches missed.">					if (ticketInfoService.cancelTicket(ticketid, passid)) {</span>
+<span class="nc" id="L222">						System.out.println(&quot;Flight Cancelled&quot;);</span>
+					} else {
+<span class="nc" id="L224">						System.out.println(&quot;not canceled&quot;);</span>
+					}
+<span class="nc" id="L226">				} catch (TicketNotFoundExcepiton |PassengerNotFoundException | FlightDetailsNotFoundException | TicketAlreadyCancelledException e) {</span>
+<span class="nc" id="L227">					e.printStackTrace();</span>
+<span class="nc" id="L228">				}</span>
+<span class="nc" id="L229">				break;</span>
+			case &quot;11&quot;:
+				try {
+<span class="nc" id="L232">					int ticketId=Integer.parseInt(scanner.nextLine());</span>
+<span class="nc" id="L233">					System.out.println(ticketInfoService.findTicketById(ticketId));</span>
+
+<span class="nc" id="L235">				} catch (TicketNotFoundExcepiton e) {</span>
+<span class="nc" id="L236">					e.printStackTrace();</span>
+<span class="nc" id="L237">				}</span>
+<span class="nc" id="L238">				break;</span>
+			case &quot;12&quot;:
+<span class="nc bnc" id="L240" title="All 2 branches missed.">				if (flightDetailsService.removeFlightDetails(&quot;F03&quot;, LocalDate.of(2025, 02, 02)))</span>
+				{
+<span class="nc" id="L242">					System.out.println(&quot;success&quot;);</span>
+				}
+				else {
+<span class="nc" id="L245">					System.out.println(&quot;error&quot;);</span>
+				}
+<span class="nc" id="L247">				break;</span>
+			case &quot;13&quot;:
+<span class="nc" id="L249">			 List&lt;TicketInfo&gt; ticketInfos2=	ticketInfoService.findAllTicketByPassId(&quot;P02&quot;);</span>
+<span class="nc" id="L250">			 PdfExample.getBookedTicketsByPassengerId(ticketInfos2, &quot;P02&quot;);</span>
+			
+<span class="nc" id="L252">				break;</span>
+			case &quot;q&quot;:
+<span class="nc" id="L254">				System.out.println(&quot;End--&quot;);</span>
+<span class="nc" id="L255">				break;</span>
+			default:
+<span class="nc" id="L257">				throw new IllegalArgumentException(&quot;Unexpected value: &quot; + choice);</span>
+			}
+<span class="nc bnc" id="L259" title="All 2 branches missed.">		} while (!choice.equalsIgnoreCase(&quot;q&quot;));</span>
+<span class="nc" id="L260">	}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

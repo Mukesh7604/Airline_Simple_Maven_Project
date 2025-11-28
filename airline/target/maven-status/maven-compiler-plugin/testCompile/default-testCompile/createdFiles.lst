@@ -1,0 +1,5 @@
+com\htc\flight\daoimpl\FlightDaoImplTest.class
+com\htc\flight\serviceimpl\FlightDetailServiceImplTest.class
+com\htc\flight\serviceimpl\FlightServiceImplTest.class
+com\htc\flight\serviceimpl\PassengerServiceImplTest.class
+com\htc\flight\serviceimpl\TicketInfoServiceImplTest.class

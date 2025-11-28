@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FlightDetailsDaoimpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">airline</a> &gt; <a href="index.source.html" class="el_package">com.htc.flight.daoimpl</a> &gt; <span class="el_source">FlightDetailsDaoimpl.java</span></div><h1>FlightDetailsDaoimpl.java</h1><pre class="source lang-java linenums">package com.htc.flight.daoimpl;
+
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Time;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.logging.Logger;
+
+import com.htc.flight.dao.FlightDetailsDao;
+import com.htc.flight.model.Flight;
+import com.htc.flight.model.FlightDetails;
+import com.htc.flight.util.DButil;
+
+<span class="fc" id="L19">public class FlightDetailsDaoimpl implements FlightDetailsDao {</span>
+<span class="fc" id="L20">	Logger logger = Logger.getLogger(FlightDetailsDaoimpl.class.toString());</span>
+	@Override
+	public boolean addFlightDetails(FlightDetails flightDetails) {
+<span class="nc" id="L23">		Connection conn = null;</span>
+<span class="nc" id="L24">        PreparedStatement stmt = null;</span>
+<span class="nc" id="L25">        boolean flag=false;</span>
+        
+        try {
+<span class="nc" id="L28">            conn = DButil.getConnection();</span>
+<span class="nc" id="L29">            String query = DButil.ADDFLIGHTDETAIL;</span>
+<span class="nc" id="L30">            stmt = conn.prepareStatement(query);</span>
+<span class="nc" id="L31">            stmt.setString(1, flightDetails.getFlight().getFlightId());</span>
+<span class="nc" id="L32">            stmt.setDate(2,Date.valueOf((flightDetails.getFlightDepartureDate())));</span>
+<span class="nc" id="L33">            stmt.setDouble(3, flightDetails.getPrice());</span>
+<span class="nc" id="L34">            stmt.setInt(4, flightDetails.getAvailableSeats());</span>
+          
+            
+<span class="nc" id="L37">            int rowsInserted = stmt.executeUpdate();</span>
+<span class="nc bnc" id="L38" title="All 2 branches missed.">            if (rowsInserted &gt; 0) {</span>
+            	
+<span class="nc" id="L40">                flag=true;</span>
+<span class="nc" id="L41">                return true;</span>
+            }
+<span class="nc" id="L43">        } catch (SQLException e) {</span>
+<span class="nc" id="L44">            e.printStackTrace();</span>
+        } finally {
+            try {
+<span class="nc bnc" id="L47" title="All 2 branches missed.">                if (stmt != null) stmt.close();</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">                if (conn != null) conn.close();</span>
+<span class="nc" id="L49">            } catch (Exception e) {</span>
+<span class="nc" id="L50">                e.printStackTrace();</span>
+<span class="nc" id="L51">            }</span>
+        }
+<span class="nc" id="L53">		return false;</span>
+	}
+
+	@Override
+	public boolean deleteFlightDetails(String id,LocalDate date) {
+<span class="nc" id="L58">		Connection conn = null;</span>
+<span class="nc" id="L59">	    PreparedStatement stmt = null;</span>
+<span class="nc" id="L60">	    boolean flag=false;</span>
+
+	    try {
+<span class="nc" id="L63">	        conn = DButil.getConnection();</span>
+<span class="nc" id="L64">	        String query =DButil.DELETEFLIGHTDETAILS;</span>
+<span class="nc" id="L65">	        stmt = conn.prepareStatement(query);</span>
+<span class="nc" id="L66">	        stmt.setString(1, id);</span>
+<span class="nc" id="L67">	        stmt.setDate(2, Date.valueOf(date));</span>
+
+<span class="nc" id="L69">	        int rowsDeleted = stmt.executeUpdate();</span>
+<span class="nc bnc" id="L70" title="All 2 branches missed.">	        if (rowsDeleted &gt; 0) {</span>
+<span class="nc" id="L71">	        	logger.info(&quot;flight deleted successfully!&quot;);</span>
+<span class="nc" id="L72">	            flag=true;</span>
+<span class="nc" id="L73">	            return flag;</span>
+	        } else {
+<span class="nc" id="L75">	        	logger.info(&quot;flight not found.&quot;);</span>
+	        }
+<span class="nc" id="L77">	    } catch (SQLException e) {</span>
+<span class="nc" id="L78">	        e.printStackTrace();</span>
+	    } finally {
+	        try {
+<span class="nc bnc" id="L81" title="All 2 branches missed.">	            if (stmt != null) stmt.close();</span>
+<span class="nc bnc" id="L82" title="All 2 branches missed.">	            if (conn != null) conn.close();</span>
+<span class="nc" id="L83">	        } catch (SQLException e) {</span>
+<span class="nc" id="L84">	            e.printStackTrace();</span>
+<span class="nc" id="L85">	        }</span>
+	    }
+<span class="nc" id="L87">		return flag;</span>
+	}
+
+	@Override
+	public boolean updateFlightDetails(FlightDetails flightDetails) {
+<span class="nc" id="L92">		Connection conn=null;</span>
+<span class="nc" id="L93">		PreparedStatement stmt=null;</span>
+<span class="nc" id="L94">		boolean flag=false;</span>
+		
+<span class="nc" id="L96">		conn=DButil.getConnection();</span>
+<span class="nc" id="L97">		String query=DButil.UPDATEFLIGHTDETAILS;</span>
+		
+		try {
+<span class="nc" id="L100">		stmt=conn.prepareStatement(query);</span>
+<span class="nc" id="L101">        stmt.setInt(1,flightDetails.getAvailableSeats());</span>
+<span class="nc" id="L102">        stmt.setString(2, flightDetails.getFlight().getFlightId());</span>
+<span class="nc" id="L103">        stmt.setDate(3, Date.valueOf(flightDetails.getFlightDepartureDate()));</span>
+        
+        
+<span class="nc" id="L106">        int rowUpdated=stmt.executeUpdate();</span>
+<span class="nc bnc" id="L107" title="All 2 branches missed.">        if(rowUpdated&gt;0)</span>
+        {
+<span class="nc" id="L109">        	flag=true;</span>
+<span class="nc" id="L110">        	return flag;</span>
+        } else {
+<span class="nc" id="L112">        	logger.info(&quot;flight not found.&quot;);</span>
+        }
+<span class="nc" id="L114">        } catch (SQLException e) {</span>
+<span class="nc" id="L115">        e.printStackTrace();</span>
+    } finally {
+        try {
+<span class="nc bnc" id="L118" title="All 2 branches missed.">            if (stmt != null) stmt.close();</span>
+<span class="nc bnc" id="L119" title="All 2 branches missed.">            if (conn != null) conn.close();</span>
+<span class="nc" id="L120">        } catch (Exception e) {</span>
+<span class="nc" id="L121">            e.printStackTrace();</span>
+<span class="nc" id="L122">        }</span>
+    }
+<span class="nc" id="L124">		return false;</span>
+	}
+
+	@Override
+	public FlightDetails getFlightDetailsId(Flight flight,LocalDate date) {
+		
+<span class="nc" id="L130">		Connection conn = null;</span>
+<span class="nc" id="L131">        PreparedStatement stmt = null;</span>
+<span class="nc" id="L132">        ResultSet rs = null;</span>
+<span class="nc" id="L133">        FlightDetails flightDetails=null;</span>
+        try {
+<span class="nc" id="L135">            conn = DButil.getConnection();</span>
+<span class="nc" id="L136">            String query = DButil.SELECTFLIGHTDETAILBYIDDATE;</span>
+<span class="nc" id="L137">            stmt = conn.prepareStatement(query);</span>
+<span class="nc" id="L138">            stmt.setString(1, flight.getFlightId());</span>
+<span class="nc" id="L139">            stmt.setDate(2, Date.valueOf(date));</span>
+<span class="nc" id="L140">            rs = stmt.executeQuery();</span>
+        
+
+<span class="nc bnc" id="L143" title="All 2 branches missed.">            while (rs.next()) {</span>
+<span class="nc" id="L144">            	System.out.println(&quot;we have records to iterate&quot;);</span>
+<span class="nc" id="L145">            	String flightId= rs.getString(&quot;flightId&quot;);</span>
+<span class="nc" id="L146">                LocalDate flightDepartureDate= rs.getDate(&quot;flightDepartureDate&quot;).toLocalDate();</span>
+<span class="nc" id="L147">                double price= rs.getDouble(&quot;price&quot;);</span>
+<span class="nc" id="L148">                int availableSeats=rs.getInt(&quot;availableSeats&quot;);</span>
+                
+<span class="nc" id="L150">				flightDetails=new FlightDetails(flight, flightDepartureDate, price, availableSeats);</span>
+<span class="nc" id="L151">            } </span>
+<span class="nc" id="L152">        } catch (SQLException e) {</span>
+<span class="nc" id="L153">            e.printStackTrace();</span>
+        } finally {
+            try {
+<span class="nc bnc" id="L156" title="All 2 branches missed.">                if (rs != null) rs.close();</span>
+<span class="nc bnc" id="L157" title="All 2 branches missed.">                if (stmt != null) stmt.close();</span>
+<span class="nc bnc" id="L158" title="All 2 branches missed.">                if (conn != null) conn.close();</span>
+<span class="nc" id="L159">            } catch (SQLException e) {</span>
+<span class="nc" id="L160">                e.printStackTrace();</span>
+<span class="nc" id="L161">            }</span>
+        }
+<span class="nc" id="L163">		return flightDetails;</span>
+	}
+
+	@Override
+	public List&lt;FlightDetails&gt; getAllFlightDetails() {
+		// TODO Auto-generated method stub
+<span class="nc" id="L169">		return null;</span>
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

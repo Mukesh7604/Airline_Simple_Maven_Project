@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>TicketInfoDaoImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">airline</a> &gt; <a href="index.source.html" class="el_package">com.htc.flight.daoimpl</a> &gt; <span class="el_source">TicketInfoDaoImpl.java</span></div><h1>TicketInfoDaoImpl.java</h1><pre class="source lang-java linenums">package com.htc.flight.daoimpl;
+
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Time;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Logger;
+
+import com.htc.flight.dao.FlightDao;
+import com.htc.flight.dao.FlightDetailsDao;
+import com.htc.flight.dao.PassengersDao;
+import com.htc.flight.dao.TicketInfoDao;
+import com.htc.flight.model.Flight;
+import com.htc.flight.model.FlightDetails;
+import com.htc.flight.model.Passengers;
+import com.htc.flight.model.TicketInfo;
+import com.htc.flight.util.DButil;
+import com.htc.flight.util.Status;
+
+<span class="fc" id="L26">public class TicketInfoDaoImpl implements TicketInfoDao {</span>
+<span class="fc" id="L27">	Logger logger = Logger.getLogger(TicketInfoDaoImpl.class.toString());</span>
+
+<span class="fc" id="L29">	FlightDao flightDao=new FlightDaoImpl();</span>
+<span class="fc" id="L30">	FlightDetailsDao flightDetailsDao=new FlightDetailsDaoimpl();</span>
+<span class="fc" id="L31">	PassengersDao passengersDao=new PassengersDaoImpl();</span>
+	@Override
+	public boolean addTicketInfo(TicketInfo ticketInfo) {
+<span class="nc" id="L34">		Connection conn = null;</span>
+<span class="nc" id="L35">        PreparedStatement stmt = null;</span>
+<span class="nc" id="L36">        boolean flag=false;</span>
+        
+        try {
+<span class="nc" id="L39">            conn = DButil.getConnection();</span>
+<span class="nc" id="L40">            String query = DButil.BOOKTICKET;</span>
+<span class="nc" id="L41">            stmt = conn.prepareStatement(query);</span>
+<span class="nc" id="L42">            stmt.setString(1, ticketInfo.getPassengers().getProfileId());</span>
+<span class="nc" id="L43">            stmt.setString(2,ticketInfo.getFlight().getFlightId());</span>
+<span class="nc" id="L44">            stmt.setDate(3, Date.valueOf(ticketInfo.getFlightDetails().getFlightDepartureDate()) );</span>
+<span class="nc" id="L45">            stmt.setString(4, ticketInfo.getStatus().toString());</span>
+           
+            
+<span class="nc" id="L48">            int rowsInserted = stmt.executeUpdate();</span>
+<span class="nc bnc" id="L49" title="All 2 branches missed.">            if (rowsInserted &gt; 0) {</span>
+            	
+<span class="nc" id="L51">                flag=true;</span>
+<span class="nc" id="L52">                return flag;</span>
+            }
+<span class="nc" id="L54">        } catch (SQLException e) {</span>
+<span class="nc" id="L55">            e.printStackTrace();</span>
+        } finally {
+            try {
+<span class="nc bnc" id="L58" title="All 2 branches missed.">                if (stmt != null) stmt.close();</span>
+<span class="nc bnc" id="L59" title="All 2 branches missed.">                if (conn != null) conn.close();</span>
+<span class="nc" id="L60">            } catch (Exception e) {</span>
+<span class="nc" id="L61">                e.printStackTrace();</span>
+<span class="nc" id="L62">            }</span>
+        }
+<span class="nc" id="L64">		return flag;</span>
+	}
+
+	@Override
+	public boolean deleteTicket(String id) {
+		// TODO Auto-generated method stub
+<span class="nc" id="L70">		return false;</span>
+	}
+
+	@Override
+	public boolean updateTicket(TicketInfo ticketInfo) {
+<span class="nc" id="L75">		Connection conn=null;</span>
+<span class="nc" id="L76">		PreparedStatement stmt=null;</span>
+<span class="nc" id="L77">		boolean flag=false;</span>
+		
+<span class="nc" id="L79">		conn=DButil.getConnection();</span>
+<span class="nc" id="L80">		String query=DButil.UPDATETICKETSBYID;	</span>
+		try {
+<span class="nc" id="L82">		stmt=conn.prepareStatement(query);</span>
+<span class="nc" id="L83">        stmt.setString(1,ticketInfo.getStatus().toString());</span>
+<span class="nc" id="L84">        stmt.setInt(2, ticketInfo.getTicketId());</span>
+        
+        
+<span class="nc" id="L87">        int rowUpdated=stmt.executeUpdate();</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">        if(rowUpdated&gt;0)</span>
+        {
+<span class="nc" id="L90">        	flag=true;</span>
+<span class="nc" id="L91">        	return flag;</span>
+        } else {
+<span class="nc" id="L93">        	logger.info(&quot;Not found&quot;);</span>
+        	
+        }
+<span class="nc" id="L96">        } catch (SQLException e) {</span>
+<span class="nc" id="L97">        e.printStackTrace();</span>
+    } finally {
+        try {
+<span class="nc bnc" id="L100" title="All 2 branches missed.">            if (stmt != null) stmt.close();</span>
+<span class="nc bnc" id="L101" title="All 2 branches missed.">            if (conn != null) conn.close();</span>
+<span class="nc" id="L102">        } catch (Exception e) {</span>
+<span class="nc" id="L103">            e.printStackTrace();</span>
+<span class="nc" id="L104">        }</span>
+    }
+<span class="nc" id="L106">		return flag;</span>
+	}
+
+	@Override
+	public TicketInfo getTicket(int id) {
+<span class="nc" id="L111">		Connection conn = null;</span>
+<span class="nc" id="L112">        PreparedStatement stmt = null;</span>
+<span class="nc" id="L113">        ResultSet rs = null;</span>
+<span class="nc" id="L114">        TicketInfo ticketInfo=null;</span>
+        try {
+<span class="nc" id="L116">            conn = DButil.getConnection();</span>
+<span class="nc" id="L117">            String query = DButil.FINDTICKETBYTICKETID;</span>
+<span class="nc" id="L118">            stmt = conn.prepareStatement(query);</span>
+<span class="nc" id="L119">            stmt.setInt(1, id);</span>
+<span class="nc" id="L120">            rs = stmt.executeQuery();</span>
+        
+
+<span class="nc bnc" id="L123" title="All 2 branches missed.">            while (rs.next()) {</span>
+<span class="nc" id="L124">            	System.out.println(&quot;we have records to iterate&quot;);</span>
+<span class="nc" id="L125">            	int ticketId= rs.getInt(&quot;ticketId&quot;);</span>
+<span class="nc" id="L126">            	String profileId=rs.getString(&quot;profileId&quot;);</span>
+<span class="nc" id="L127">            	Passengers profile= passengersDao.getPassengerById(profileId);</span>
+<span class="nc" id="L128">            	String flightid=rs.getString(&quot;flightId&quot;);</span>
+<span class="nc" id="L129">            	Flight flight= flightDao.getFlightById(flightid);</span>
+<span class="nc" id="L130">            	LocalDate flightDepartureDate= rs.getDate(&quot;flightDepartureDate&quot;).toLocalDate();</span>
+<span class="nc" id="L131">            	FlightDetails flightDetails= flightDetailsDao.getFlightDetailsId(flight, flightDepartureDate);</span>
+<span class="nc" id="L132">            	String status=rs.getString(&quot;status&quot;);</span>
+                
+<span class="nc" id="L134">				ticketInfo=new TicketInfo(ticketId, profile, flight, flightDetails, Status.valueOf(status));</span>
+<span class="nc" id="L135">            } </span>
+<span class="nc" id="L136">        } catch (SQLException e) {</span>
+<span class="nc" id="L137">            e.printStackTrace();</span>
+        } finally {
+            try {
+<span class="nc bnc" id="L140" title="All 2 branches missed.">                if (rs != null) rs.close();</span>
+<span class="nc bnc" id="L141" title="All 2 branches missed.">                if (stmt != null) stmt.close();</span>
+<span class="nc bnc" id="L142" title="All 2 branches missed.">                if (conn != null) conn.close();</span>
+<span class="nc" id="L143">            } catch (SQLException e) {</span>
+<span class="nc" id="L144">                e.printStackTrace();</span>
+<span class="nc" id="L145">            }</span>
+        }
+<span class="nc" id="L147">		return ticketInfo;</span>
+	}
+
+	@Override
+	public List&lt;TicketInfo&gt; getAllTicketInfo() {
+<span class="nc" id="L152">		logger.info(&quot;getting All TicketInfo&quot;);</span>
+<span class="nc" id="L153">		List&lt;TicketInfo&gt; ticketList=new ArrayList&lt;TicketInfo&gt;();</span>
+<span class="nc" id="L154">		Connection conn = null;</span>
+<span class="nc" id="L155">		PreparedStatement stmt = null;</span>
+<span class="nc" id="L156">		ResultSet rs = null;</span>
+
+		try {
+<span class="nc" id="L159">			conn = DButil.getConnection();			</span>
+<span class="nc" id="L160">			stmt = conn.prepareStatement(DButil.GETALLTICKET);			</span>
+<span class="nc" id="L161">			rs = stmt.executeQuery();</span>
+
+<span class="nc bnc" id="L163" title="All 2 branches missed.">			while (rs.next()) {</span>
+<span class="nc" id="L164">				int ticketid= rs.getInt(&quot;ticketId&quot;);</span>
+<span class="nc" id="L165">                String profileid= rs.getString(&quot;profileId&quot;);</span>
+<span class="nc" id="L166">                Passengers pt=passengersDao.getPassengerById(profileid);</span>
+<span class="nc" id="L167">                String flightid= rs.getString(&quot;flightId&quot;);</span>
+<span class="nc" id="L168">                Flight ft=flightDao.getFlightById(flightid);</span>
+<span class="nc" id="L169">                LocalDate flightDepartureDate=rs.getDate(&quot;flightDepartureDate&quot;).toLocalDate();</span>
+<span class="nc" id="L170">                FlightDetails tfd =flightDetailsDao.getFlightDetailsId(ft, flightDepartureDate);</span>
+<span class="nc" id="L171">                String status= rs.getString(&quot;status&quot;);</span>
+<span class="nc" id="L172">                ticketList.add(new TicketInfo(ticketid,pt,ft,tfd,Status.valueOf(status)));</span>
+<span class="nc" id="L173">			}</span>
+<span class="nc" id="L174">		} catch (SQLException e) {</span>
+<span class="nc" id="L175">			e.printStackTrace();</span>
+		} finally {
+			try {
+<span class="nc bnc" id="L178" title="All 2 branches missed.">				if (rs != null)</span>
+<span class="nc" id="L179">					rs.close();</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">				if (stmt != null)</span>
+<span class="nc" id="L181">					stmt.close();</span>
+<span class="nc bnc" id="L182" title="All 2 branches missed.">				if (conn != null)</span>
+<span class="nc" id="L183">					conn.close();</span>
+<span class="nc" id="L184">			} catch (SQLException e) {</span>
+<span class="nc" id="L185">				e.printStackTrace();</span>
+<span class="nc" id="L186">			}</span>
+		}
+<span class="nc" id="L188">				return ticketList;</span>
+	}
+
+	@Override
+	public List&lt;TicketInfo&gt; getAllTicketInfo(String passengersid) {
+<span class="nc" id="L193">		List&lt;TicketInfo&gt; ticketList=new ArrayList&lt;TicketInfo&gt;();</span>
+<span class="nc" id="L194">		Connection conn = null;</span>
+<span class="nc" id="L195">		PreparedStatement stmt = null;</span>
+<span class="nc" id="L196">		ResultSet rs = null;</span>
+		
+
+		try {
+<span class="nc" id="L200">			conn = DButil.getConnection();			</span>
+<span class="nc" id="L201">			stmt = conn.prepareStatement(DButil.FINDTICKETBYPASSENGERSID);		</span>
+<span class="nc" id="L202">			stmt.setString(1, passengersid);</span>
+<span class="nc" id="L203">			rs = stmt.executeQuery();</span>
+
+			//ticketId, profileId, flightId, flightDepartureDate, status
+<span class="nc bnc" id="L206" title="All 2 branches missed.">			while (rs.next()) {</span>
+<span class="nc" id="L207">				int ticketid= rs.getInt(&quot;ticketId&quot;);</span>
+<span class="nc" id="L208">                String profileid= rs.getString(&quot;profileId&quot;);</span>
+<span class="nc" id="L209">                Passengers pt=passengersDao.getPassengerById(profileid);</span>
+<span class="nc" id="L210">                String flightid= rs.getString(&quot;flightId&quot;);</span>
+<span class="nc" id="L211">                Flight ft=flightDao.getFlightById(flightid);</span>
+<span class="nc" id="L212">                LocalDate flightDepartureDate=rs.getDate(&quot;flightDepartureDate&quot;).toLocalDate();</span>
+<span class="nc" id="L213">                FlightDetails tfd =flightDetailsDao.getFlightDetailsId(ft, flightDepartureDate);</span>
+<span class="nc" id="L214">                String status= rs.getString(&quot;status&quot;);</span>
+<span class="nc" id="L215">                ticketList.add(new TicketInfo(ticketid,pt,ft,tfd,Status.valueOf(status)));</span>
+<span class="nc" id="L216">			}</span>
+<span class="nc" id="L217">		} catch (SQLException e) {</span>
+<span class="nc" id="L218">			e.printStackTrace();</span>
+		} finally {
+			try {
+<span class="nc bnc" id="L221" title="All 2 branches missed.">				if (rs != null)</span>
+<span class="nc" id="L222">					rs.close();</span>
+<span class="nc bnc" id="L223" title="All 2 branches missed.">				if (stmt != null)</span>
+<span class="nc" id="L224">					stmt.close();</span>
+<span class="nc bnc" id="L225" title="All 2 branches missed.">				if (conn != null)</span>
+<span class="nc" id="L226">					conn.close();</span>
+<span class="nc" id="L227">			} catch (SQLException e) {</span>
+<span class="nc" id="L228">				e.printStackTrace();</span>
+<span class="nc" id="L229">			}</span>
+		}
+<span class="nc" id="L231">				return ticketList;</span>
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

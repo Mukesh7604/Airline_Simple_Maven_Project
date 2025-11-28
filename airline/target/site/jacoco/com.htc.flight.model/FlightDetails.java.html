@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>FlightDetails.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">airline</a> &gt; <a href="index.source.html" class="el_package">com.htc.flight.model</a> &gt; <span class="el_source">FlightDetails.java</span></div><h1>FlightDetails.java</h1><pre class="source lang-java linenums">package com.htc.flight.model;
+
+import java.time.LocalDate;
+import java.util.Objects;
+
+public class FlightDetails {
+	private Flight flight;
+	private LocalDate flightDepartureDate;
+	private double price;
+	private int availableSeats;
+	public FlightDetails(Flight flight, LocalDate flightDepartureDate, double price, int availableSeats) {
+<span class="fc" id="L12">		super();</span>
+<span class="fc" id="L13">		this.flight = flight;</span>
+<span class="fc" id="L14">		this.flightDepartureDate = flightDepartureDate;</span>
+<span class="fc" id="L15">		this.price = price;</span>
+<span class="fc" id="L16">		this.availableSeats = availableSeats;</span>
+<span class="fc" id="L17">	}</span>
+	public FlightDetails() {
+<span class="nc" id="L19">		super();</span>
+<span class="nc" id="L20">	}</span>
+<span class="nc" id="L21">	public FlightDetails(Flight flight) {</span>
+		// TODO Auto-generated constructor stub
+<span class="nc" id="L23">	}</span>
+	public Flight getFlight() {
+<span class="fc" id="L25">		return flight;</span>
+	}
+	public void setFlight(Flight flight) {
+<span class="nc" id="L28">		this.flight = flight;</span>
+<span class="nc" id="L29">	}</span>
+	public LocalDate getFlightDepartureDate() {
+<span class="fc" id="L31">		return flightDepartureDate;</span>
+	}
+	public void setFlightDepartureDate(LocalDate flightDepartureDate) {
+<span class="nc" id="L34">		this.flightDepartureDate = flightDepartureDate;</span>
+<span class="nc" id="L35">	}</span>
+	public double getPrice() {
+<span class="fc" id="L37">		return price;</span>
+	}
+	public void setPrice(double price) {
+<span class="nc" id="L40">		this.price = price;</span>
+<span class="nc" id="L41">	}</span>
+	public int getAvailableSeats() {
+<span class="fc" id="L43">		return availableSeats;</span>
+	}
+	public void setAvailableSeats(int availableSeats) {
+<span class="fc" id="L46">		this.availableSeats = availableSeats;</span>
+<span class="fc" id="L47">	}</span>
+	@Override
+	public String toString() {
+<span class="nc" id="L50">		return &quot;FlightDetails [flight=&quot; + flight.getFlightId() + &quot;, flightDepartureDate=&quot; + flightDepartureDate + &quot;, price=&quot; + price</span>
+				+ &quot;, availableSeats=&quot; + availableSeats + &quot;]&quot;;
+	}
+	@Override
+	public int hashCode() {
+<span class="nc" id="L55">		return Objects.hash(flight, flightDepartureDate);</span>
+	}
+	@Override
+	public boolean equals(Object obj) {
+<span class="pc bpc" id="L59" title="1 of 2 branches missed.">		if (this == obj)</span>
+<span class="fc" id="L60">			return true;</span>
+<span class="nc bnc" id="L61" title="All 2 branches missed.">		if (obj == null)</span>
+<span class="nc" id="L62">			return false;</span>
+<span class="nc bnc" id="L63" title="All 2 branches missed.">		if (getClass() != obj.getClass())</span>
+<span class="nc" id="L64">			return false;</span>
+<span class="nc" id="L65">		FlightDetails other = (FlightDetails) obj;</span>
+<span class="nc bnc" id="L66" title="All 4 branches missed.">		return Objects.equals(flight, other.flight) &amp;&amp; Objects.equals(flightDepartureDate, other.flightDepartureDate);</span>
+	}
+	
+	
+	
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
